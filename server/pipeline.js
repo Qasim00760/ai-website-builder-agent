@@ -13,7 +13,7 @@ import { chooseLook, writeCode, applyFixes, lookFromCss, normalizeLook } from '.
 import { designForm, formFiles } from './agents/backend.js';
 import { request, onFinished, folderState } from './agents/execution.js';
 import { baseFiles, siteConfigFile, readmeFile, themeCss } from './site-template/index.js';
-import { kebab } from './agents/shared.js';
+import { kebab, repairImports } from './agents/shared.js';
 import { log } from './lib/log.js';
 
 export const STEP_LABELS = {
@@ -179,6 +179,11 @@ export async function advance(id, { audits } = {}) {
         break;
       }
       case 'review': {
+        const repaired = repairImports(site.files);
+        if (repaired.fixed.length) {
+          site = await sites.update(id, { files: repaired.files, preview_rev: (site.preview_rev || 0) + 1 });
+          events.push(event('orchestrator', `Corrected ${repaired.fixed.length} import path${repaired.fixed.length === 1 ? '' : 's'} before the review`, { issues: repaired.fixed }));
+        }
         const preview = await buildPreview(site);
         if (preview.ok && !audits) {
           await sites.release(id);
@@ -220,6 +225,7 @@ export async function advance(id, { audits } = {}) {
       default:
         patch = { status: 'ready', step: 'ready' };
     }
+    if (patch.files && patch.preview_rev === undefined) patch.preview_rev = (site.preview_rev || 0) + 1;
     const updated = await sites.update(id, { ...patch, events: events.slice(-80), models, error: null, lease_until: null });
     return { site: updated };
   } catch (err) {

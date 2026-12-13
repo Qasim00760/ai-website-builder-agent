@@ -62,3 +62,50 @@ export function parseFiles(text) {
   }
   return out;
 }
+
+/**
+ * Fixes relative imports that point to a file that does not exist, when exactly one file in the
+ * project has that name (for example "../../site.config.js" written for "../site.config.js").
+ * A wrong path is a common slip in generated code and has only one right answer, so it is
+ * corrected here rather than spending a review round on it.
+ * @returns {{files: object, fixed: string[]}}
+ */
+export function repairImports(files) {
+  const out = { ...files };
+  const fixed = [];
+  const names = new Map();
+  for (const p of Object.keys(files)) {
+    if (!/\.(jsx?|css)$/.test(p) || !p.startsWith('src/')) continue;
+    const base = p.split('/').pop().replace(/\.(jsx?)$/, '');
+    names.set(base, names.has(base) ? null : p);
+  }
+  const exists = (p) => [p, `${p}.jsx`, `${p}.js`, `${p}/index.jsx`].some((c) => typeof files[c] === 'string');
+  const norm = (parts) => {
+    const out2 = [];
+    for (const part of parts) {
+      if (part === '..') out2.pop();
+      else if (part !== '.' && part !== '') out2.push(part);
+    }
+    return out2.join('/');
+  };
+  for (const [file, code] of Object.entries(files)) {
+    if (typeof code !== 'string' || !/^src\/.*\.jsx?$/.test(file)) continue;
+    const dir = file.split('/').slice(0, -1);
+    const next = code.replace(/(from\s+|import\s+)(['"])(\.{1,2}\/[^'"]+)\2/g, (whole, lead, q, spec) => {
+      if (exists(norm([...dir, ...spec.split('/')]))) return whole;
+      const base = spec.split('/').pop().replace(/\.(jsx?)$/, '');
+      const target = names.get(base);
+      if (!target) return whole;
+      const from = dir;
+      const to = target.split('/');
+      let i = 0;
+      while (i < from.length && i < to.length - 1 && from[i] === to[i]) i += 1;
+      const rel = [...Array(from.length - i).fill('..'), ...to.slice(i)].join('/');
+      const fixedSpec = rel.startsWith('.') ? rel : `./${rel}`;
+      fixed.push(`${file}: ${spec} -> ${fixedSpec}`);
+      return `${lead}${q}${fixedSpec}${q}`;
+    });
+    out[file] = next;
+  }
+  return { files: out, fixed };
+}

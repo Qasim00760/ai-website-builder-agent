@@ -42,14 +42,27 @@ function useSite(id) {
 function useDriver(site, load) {
   const running = useRef(false);
   const [note, setNote] = useState('');
+  const [round, setRound] = useState(0);
   useEffect(() => {
     if (!site || !site.mine || site.status !== 'building' || running.current) return;
     running.current = true;
     (async () => {
+      let failures = 0;
       try {
         let audits;
         for (let i = 0; i < 25; i += 1) {
-          const out = await api.post(`/sites/${site.id}/advance`, audits ? { audits } : {});
+          let out;
+          try {
+            out = await api.post(`/sites/${site.id}/advance`, audits ? { audits } : {});
+            failures = 0;
+          } catch (err) {
+            // A slow step can end the request before the server answers; the work is saved, so try again.
+            failures += 1;
+            if (failures > 3) throw err;
+            setNote('Still working, reconnecting');
+            await new Promise((r) => setTimeout(r, 5000));
+            continue;
+          }
           audits = undefined;
           if (out.needAudit) {
             setNote('Checking the page at desktop and phone widths');
@@ -57,6 +70,7 @@ function useDriver(site, load) {
             setNote('');
             continue;
           }
+          setNote('');
           await load();
           if (out.busy) await new Promise((r) => setTimeout(r, 4000));
           if (out.status !== 'building') break;
@@ -65,10 +79,11 @@ function useDriver(site, load) {
         setNote(err.message);
       } finally {
         running.current = false;
-        load();
+        const fresh = await load();
+        if (fresh?.status === 'building') setTimeout(() => setRound((r) => r + 1), 3000);
       }
     })();
-  }, [site?.id, site?.status, site?.mine, load]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [site?.id, site?.status, site?.mine, load, round]); // eslint-disable-line react-hooks/exhaustive-deps
   return note;
 }
 

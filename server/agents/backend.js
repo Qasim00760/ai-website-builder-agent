@@ -9,10 +9,10 @@ import { WRITING_RULES, clip } from './shared.js';
 const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'date', 'number'];
 
 const SYSTEM = `You design the contact form for a small business landing page and decide what happens to a message.
-Ask only for what the business needs to answer a visitor well; every extra field loses visitors. Usually 3 to 6 fields.
+Ask only for what the business needs to answer a visitor well; every extra field loses visitors. Use 3 to 6 fields, never more than 6, and only one name field.
 Always include a way to reply (email, or phone when the business works by phone) and a message box.
 Add a choice list when the visitor should pick something (a service, a class, a table size), using the business's real offer.
-Labels are short and plain. The success message tells the visitor what happens next and when, without promising a time the owner did not give.
+Labels are short and plain. Placeholders are short examples (under 60 characters) in the format used where the business is, for example a Pakistani phone number for a business in Pakistan. The success message tells the visitor what happens next and when, without promising a time the owner did not give.
 ${WRITING_RULES}
 Reply with JSON:
 { "heading": "", "intro": "one sentence above the form",
@@ -20,6 +20,14 @@ Reply with JSON:
   "submitLabel": "", "successTitle": "", "successMessage": "", "privacyNote": "one short sentence on how the details are used" }`;
 
 const FIELD_NAME = /^[a-z][a-zA-Z0-9]{0,29}$/;
+
+// Shortens text at a word boundary, so a hint never stops mid-word.
+function clipWords(text, n) {
+  const t = String(text || '').trim();
+  if (t.length <= n) return t;
+  const cut = t.slice(0, n);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), 0)).replace(/[,;:\s]+$/, '');
+}
 
 export function normalizeSpec(raw) {
   const fields = [];
@@ -34,7 +42,7 @@ export function normalizeSpec(raw) {
       label: clip(f.label || name, 40),
       type,
       required: Boolean(f.required),
-      placeholder: clip(f.placeholder, 60),
+      placeholder: clipWords(f.placeholder, 90),
       maxLength: type === 'textarea' ? 2000 : Math.min(Number(f.maxLength) || 120, 200),
     };
     if (type === 'select') {
@@ -42,9 +50,9 @@ export function normalizeSpec(raw) {
       if (field.options.length < 2) field.type = 'text';
     }
     fields.push(field);
-    if (fields.length === 7) break;
+    if (fields.length === 6) break;
   }
-  if (!fields.find((f) => f.name === 'name')) fields.unshift({ name: 'name', label: 'Your name', type: 'text', required: true, placeholder: '', maxLength: 80 });
+  if (!fields.some((f) => /name/i.test(f.name) || /name/i.test(f.label))) fields.unshift({ name: 'name', label: 'Your name', type: 'text', required: true, placeholder: '', maxLength: 80 });
   if (!fields.some((f) => f.type === 'email' || f.type === 'tel')) fields.splice(1, 0, { name: 'email', label: 'Email', type: 'email', required: true, placeholder: '', maxLength: 120 });
   if (!fields.some((f) => f.type === 'textarea')) fields.push({ name: 'message', label: 'Message', type: 'textarea', required: true, placeholder: '', maxLength: 2000 });
   // A reply needs at least one way to reach the visitor.
