@@ -109,7 +109,7 @@ function contractText(site) {
 - Contact form: import ContactForm from "../components/ContactForm.jsx" and render <ContactForm /> inside the contact section. Another agent writes that file; do not write it. ContactForm already draws its own card with a border, padding and the submit button, so place it directly in a grid column; do not wrap it in another bordered or padded card.
 - Files to write:
   src/App.jsx: imports Header, every section in plan order, Footer; returns <><Header /><main>...</main><Footer /></>.
-  src/components/Header.jsx: sticky header with <Logo />, links from site.nav, the main call to action button (${plan.primaryCta}) linking to #contact, and a mobile menu toggled with useState (Menu and X icons).
+  src/components/Header.jsx: sticky header with <Logo />, links from site.nav, the main call to action button (${plan.primaryCta}) linking to #contact (give the links and the button whitespace-nowrap so the desktop header stays on one line; show the links from lg up), and a mobile menu toggled with useState (Menu and X icons).
   src/components/Footer.jsx: dark footer with <Logo inverted />, nav links, contact details, the year from new Date().getFullYear()${assets.photoCredit ? `, and a small line "Photos from ${assets.photoCredit}"` : ''}.
   ${plan.sections.map((s) => `${sectionFile(s)}: <section id="${s.id}"> ${s.kind}`).join('\n  ')}
 - Every section file: default export, the outer element is <section id="..." className="scroll-mt-20 ...">, content inside a centered container (mx-auto max-w-6xl px-5 sm:px-8).

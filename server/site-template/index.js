@@ -129,7 +129,8 @@ export function siteConfigFile({ intake, plan, assets }) {
       address: intake.address || '',
       hours: intake.hours || '',
     },
-    nav: plan.sections.filter((s) => s.inNav).map((s) => ({ label: s.navLabel || s.title, href: `#${s.id}` })),
+    // The contact section is reached by the header's call to action button, so it is left out here to keep the header on one line.
+    nav: plan.sections.filter((s) => s.inNav && s.kind !== 'contact').slice(0, 5).map((s) => ({ label: s.navLabel || s.title, href: `#${s.id}` })),
     images: assets.images,
     photoCredit: assets.photoCredit || null,
   };
