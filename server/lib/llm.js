@@ -24,6 +24,7 @@ function kind(err) {
   if (status === 429 || /429|rate limit|quota|RESOURCE_EXHAUSTED/i.test(text)) return 'limit';
   if (status === 404 || /not found|is not supported|NOT_FOUND|PERMISSION_DENIED|not available/i.test(text)) return 'missing';
   if (status === 503 || status === 500 || /UNAVAILABLE|overloaded|INTERNAL/i.test(text)) return 'busy';
+  if (err?.name === 'TimeoutError' || err?.name === 'AbortError' || /aborted|timed out|timeout/i.test(text)) return 'slow';
   return 'other';
 }
 
@@ -32,6 +33,7 @@ function shortReason(provider, model, err) {
   if (k === 'limit') return `${model}: free tier limit reached for now`;
   if (k === 'missing') return `${model}: not offered on this account`;
   if (k === 'busy') return `${model}: busy`;
+  if (k === 'slow') return `${model}: took too long`;
   return `${provider} ${model}: ${String(err?.message || err).split('\n')[0].slice(0, 160)}`;
 }
 
@@ -54,7 +56,11 @@ export function parseJson(text) {
   }
 }
 
-async function callGemini(model, { system, user, json, temperature, thinking }) {
+// A stuck request must not hold a whole step: writing code gets longer than planning.
+const SLOW_TASKS = /code|fix|change/i;
+
+async function callGemini(model, { system, user, json, temperature, thinking, task }) {
+  const ms = SLOW_TASKS.test(task || '') ? 150_000 : 75_000;
   const res = await gemini.models.generateContent({
     model,
     contents: [{ role: 'user', parts: [{ text: user }] }],
@@ -62,6 +68,7 @@ async function callGemini(model, { system, user, json, temperature, thinking }) 
       systemInstruction: system,
       temperature,
       maxOutputTokens: 60000,
+      abortSignal: AbortSignal.timeout(ms),
       ...(json ? { responseMimeType: 'application/json' } : {}),
     },
   });
@@ -106,7 +113,7 @@ export async function ask({ role, task, system, user, json = true, temperature =
   for (const step of chain) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
-        const opts = { system, user, json, temperature, thinking };
+        const opts = { system, user, json, temperature, thinking, task };
         const text = step.provider === 'Gemini' ? await callGemini(step.model, opts) : await callGroq(opts);
         return { data: json ? parseJson(text) : text, model: step.model };
       } catch (err) {
