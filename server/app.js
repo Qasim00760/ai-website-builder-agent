@@ -117,8 +117,13 @@ app.get('/preview/:id/dist/*rest', wrap(async (req, res) => {
   if (rel === 'index.html') {
     // The build expects to live at the site root; point its links at this folder.
     body = Buffer.from(body.toString('utf8').replace(/(src|href)="\/(?!\/)/g, `$1="/preview/${site.id}/dist/`));
+  } else if (rel.endsWith('.js')) {
+    // Here there is no /api/contact, so the form sends test messages to the Inbox, as in the live preview.
+    body = Buffer.from(body.toString('utf8').replace(/(["'`])\/api\/contact\1/g, JSON.stringify(`/api/sites/${site.id}/messages?source=preview`)));
   }
-  res.set('Content-Security-Policy', SANDBOX).set('Cache-Control', 'no-store').type(TYPES[path.extname(rel)] || 'application/octet-stream').send(body);
+  // The sandbox gives the page an opaque origin, so Vite's crossorigin module script needs this header to load.
+  res.set('Content-Security-Policy', SANDBOX).set('Access-Control-Allow-Origin', '*').set('Cache-Control', 'no-store')
+    .type(TYPES[path.extname(rel)] || 'application/octet-stream').send(body);
 }));
 
 app.get('/preview/:id', wrap(async (req, res) => {

@@ -30,7 +30,7 @@ export const CATALOG = {
       `Creates a git repository in the project folder and saves the current files as the first version, named "${safeMessage(a.message)}". You can return to this version later.`,
     risk: 'write',
     steps: (a) => [
-      ['git', 'init'],
+      ['git', 'init', '-b', 'main'],
       ['git', 'config', 'user.name', 'Website Builder Agent'],
       ['git', 'config', 'user.email', 'builder@localhost'],
       ['git', 'add', '-A'],

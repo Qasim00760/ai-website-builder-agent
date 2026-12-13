@@ -127,7 +127,7 @@ test('commands wait for permission, run once, and record git versions', async ()
   assert.equal(command.status, 'pending');
   assert.equal(command.kind, 'git-init');
   assert.equal(command.requested_by, 'design');
-  assert.match(command.display, /^git init && .* git commit -m "Design approved"$/);
+  assert.match(command.display, /^git init -b main && .* git commit -m "Design approved"$/);
   assert.ok(command.explanation.length > 20);
   // Nothing has touched the computer yet.
   assert.ok(!fs.existsSync(path.join(dir, '.git')));
