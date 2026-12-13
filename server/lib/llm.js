@@ -59,8 +59,14 @@ export function parseJson(text) {
 // A stuck request must not hold a whole step: writing code gets longer than planning.
 const SLOW_TASKS = /code|fix|change/i;
 
-async function callGemini(model, { system, user, json, temperature, thinking, task }) {
-  const ms = SLOW_TASKS.test(task || '') ? 150_000 : 75_000;
+// A model that timed out is skipped for a while, so the next steps go straight to one that answers.
+const slowUntil = new Map();
+const SLOW_PAUSE = 10 * 60_000;
+// One step must finish inside the 300 second function limit, so the whole chain shares this budget.
+const STEP_BUDGET = 240_000;
+
+async function callGemini(model, { system, user, json, temperature, thinking, task, deadline }) {
+  const ms = Math.min(SLOW_TASKS.test(task || '') ? 150_000 : 75_000, deadline - Date.now());
   const res = await gemini.models.generateContent({
     model,
     contents: [{ role: 'user', parts: [{ text: user }] }],
@@ -77,7 +83,7 @@ async function callGemini(model, { system, user, json, temperature, thinking, ta
   return text;
 }
 
-async function callGroq({ system, user, json, temperature, thinking }) {
+async function callGroq({ system, user, json, temperature, thinking, deadline }) {
   const res = await groq.chat.completions.create({
     model: config.ai.groqModel,
     temperature,
@@ -88,7 +94,7 @@ async function callGroq({ system, user, json, temperature, thinking }) {
       { role: 'system', content: json ? `${system}\n\nReply with one JSON object only.` : system },
       { role: 'user', content: user },
     ],
-  });
+  }, { timeout: Math.max(5_000, deadline - Date.now()) });
   return res.choices[0].message.content;
 }
 
@@ -110,15 +116,23 @@ export async function ask({ role, task, system, user, json = true, temperature =
   if (groq) chain.push({ provider: 'Groq', model: config.ai.groqModel });
 
   const errors = [];
-  for (const step of chain) {
+  const deadline = Date.now() + STEP_BUDGET;
+  const now = Date.now();
+  const fast = chain.filter((s) => !(slowUntil.get(s.model) > now));
+  for (const step of fast.length ? fast : chain) {
+    if (deadline - Date.now() < 20_000) {
+      errors.push('ran out of time for this step');
+      break;
+    }
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
-        const opts = { system, user, json, temperature, thinking, task };
+        const opts = { system, user, json, temperature, thinking, task, deadline };
         const text = step.provider === 'Gemini' ? await callGemini(step.model, opts) : await callGroq(opts);
         return { data: json ? parseJson(text) : text, model: step.model };
       } catch (err) {
         const k = kind(err);
         if (k === 'missing') unavailable.add(step.model);
+        if (k === 'slow') slowUntil.set(step.model, Date.now() + SLOW_PAUSE);
         if (attempt === 0 && (k === 'busy' || /valid JSON|empty answer/.test(err.message))) {
           await sleep(1500);
           continue;
