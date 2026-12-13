@@ -115,7 +115,7 @@ function contractText(site) {
 - Every section file: default export, the outer element is <section id="..." className="scroll-mt-20 ...">, content inside a centered container (mx-auto max-w-6xl px-5 sm:px-8).
 - Mobile first: single column on phones, columns from md: or lg:. No fixed pixel widths. Headings scale: text-3xl sm:text-4xl lg:text-5xl style.
 - Accessible: real headings in order (one h1 in the hero), alt text on images, labels on icon-only buttons, visible focus styles.
-- Design system for this page: "${design.direction}". Hero layout: ${design.heroLayout}. ${design.sectionStyle || ''}
+- Design system for this page: "${design.direction}". Hero layout: ${design.heroLayout}. ${design.sectionStyle || ''}${design.heroLayout === 'full-bleed' ? '\n  Full-bleed hero: the photo must stay clearly visible. Put the image at full opacity and lay one gradient over it (for example bg-gradient-to-r from-dark/90 via-dark/60 to-dark/10), so the text side is dark and the photo shows on the other side. Do not stack several dark layers.' : ''}
   Alternate section backgrounds between bg-surface and bg-surface-alt, and use bg-dark or bg-brand for at most one strong band.`;
 }
 
