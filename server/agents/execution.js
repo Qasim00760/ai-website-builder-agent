@@ -86,6 +86,9 @@ export const CATALOG = {
     steps: (a) => {
       const step = ['npx', '--yes', 'vercel@69', 'deploy', '--prod', '--yes', '--token', SECRET('DEPLOY_TOKEN')];
       if (config.deploy.vercelScope) step.push('--scope', config.deploy.vercelScope);
+      // Every site gets its own Vercel project. Without this, all sites share the folder name "site" and each publish replaces the last one.
+      const project = String(a.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
+      if (project) step.push('--project', project, '--create-if-missing');
       if (a.inboxUrl) step.push('--env', `CONTACT_INBOX_URL=${a.inboxUrl}`, '--env', SECRET_ENV('CONTACT_SITE_KEY', a.siteKey));
       return [step];
     },
