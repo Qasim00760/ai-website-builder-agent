@@ -57,12 +57,13 @@ const config = {
   },
 
   deploy: {
-    vercelToken: env.VERCEL_TOKEN || '',
-    vercelScope: env.VERCEL_SCOPE || '',
+    // Vercel keeps names that start with VERCEL_ for itself, so the token is DEPLOY_TOKEN online.
+    vercelToken: env.DEPLOY_TOKEN || env.VERCEL_TOKEN || '',
+    vercelScope: env.DEPLOY_SCOPE || '',
   },
 
   // Only needed to use a Vercel Sandbox from outside Vercel.
-  sandbox: { teamId: env.VERCEL_TEAM_ID || '', projectId: env.VERCEL_PROJECT_ID || '', token: env.VERCEL_SANDBOX_TOKEN || '' },
+  sandbox: { teamId: env.SANDBOX_TEAM_ID || '', projectId: env.SANDBOX_PROJECT_ID || '', token: env.SANDBOX_TOKEN || '' },
 
   workspaceDir: path.resolve(root, env.WORKSPACE_DIR || (env.VERCEL ? '/tmp/wb-workspace' : 'workspace')),
   // A serverless function can only write to /tmp. Online, Supabase keeps the data.

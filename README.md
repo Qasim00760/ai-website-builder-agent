@@ -56,7 +56,7 @@ Import the repository in Vercel and add the environment variables below; `vercel
 | `GROQ_API_KEY` | Fallback when Gemini is busy or out of free requests |
 | `PEXELS_API_KEY` | Stock photos (`UNSPLASH_ACCESS_KEY` is an optional second source) |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Keeping sites, versions, commands and messages in Postgres |
-| `VERCEL_TOKEN` | Publishing sites to Vercel |
+| `DEPLOY_TOKEN` | Publishing sites to Vercel (a Vercel access token; Vercel keeps names starting with `VERCEL_` for itself) |
 | `ADMIN_PASSWORD` | Online: only the owner can publish and see every site |
 | `PUBLIC_URL` | Where published sites send contact messages (on Vercel the production address is used by default) |
 

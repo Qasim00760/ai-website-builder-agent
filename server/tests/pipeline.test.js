@@ -9,7 +9,7 @@ import path from 'node:path';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-test-'));
 process.env.WORKSPACE_DIR = path.join(tmp, 'workspace');
 process.env.DATA_DIR = path.join(tmp, 'data');
-for (const k of ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'PEXELS_API_KEY', 'UNSPLASH_ACCESS_KEY', 'VERCEL_TOKEN']) delete process.env[k];
+for (const k of ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'PEXELS_API_KEY', 'UNSPLASH_ACCESS_KEY', 'VERCEL_TOKEN', 'DEPLOY_TOKEN']) delete process.env[k];
 
 const { setTestModel } = await import('../lib/llm.js');
 const { useStore, fileStore, sites, commands, versions } = await import('../lib/store.js');

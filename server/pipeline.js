@@ -291,7 +291,7 @@ export async function requestClean(id) {
 export async function requestDeploy(id) {
   const site = await sites.get(id);
   if (!site.built_hash) throw Object.assign(new Error('Build the page first, so you know it compiles before it goes online.'), { status: 409 });
-  if (!config.deploy.vercelToken) throw Object.assign(new Error('VERCEL_TOKEN is not set on the server, so the site cannot be published yet.'), { status: 409 });
+  if (!config.deploy.vercelToken) throw Object.assign(new Error('DEPLOY_TOKEN is not set on the server, so the site cannot be published yet.'), { status: 409 });
   return request(site, {
     kind: 'deploy',
     requestedBy: 'orchestrator',

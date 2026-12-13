@@ -84,7 +84,7 @@ export const CATALOG = {
       `Uploads the project to Vercel, builds it there and publishes it at a public address${a.slug ? ` based on the name "${a.slug}"` : ''}. Anyone with the link can see it, and contact form messages will arrive in this app's inbox.`,
     risk: 'online',
     steps: (a) => {
-      const step = ['npx', '--yes', 'vercel@69', 'deploy', '--prod', '--yes', '--token', SECRET('VERCEL_TOKEN')];
+      const step = ['npx', '--yes', 'vercel@69', 'deploy', '--prod', '--yes', '--token', SECRET('DEPLOY_TOKEN')];
       if (config.deploy.vercelScope) step.push('--scope', config.deploy.vercelScope);
       if (a.inboxUrl) step.push('--env', `CONTACT_INBOX_URL=${a.inboxUrl}`, '--env', SECRET_ENV('CONTACT_SITE_KEY', a.siteKey));
       return [step];
@@ -119,7 +119,7 @@ export function displayCommand(steps) {
 function resolveArg(arg) {
   if (typeof arg === 'string') return arg;
   if (arg.secret) {
-    const value = arg.secret === 'VERCEL_TOKEN' ? config.deploy.vercelToken : '';
+    const value = arg.secret === 'DEPLOY_TOKEN' ? config.deploy.vercelToken : '';
     if (!value) throw new Error(`${arg.secret} is not set on the server`);
     return value;
   }
@@ -190,7 +190,7 @@ function childEnv() {
   const env = { VERCEL_TELEMETRY_DISABLED: '1', npm_config_update_notifier: 'false', npm_config_fund: 'false' };
   if (runner().name === 'local') {
     Object.assign(env, process.env, env);
-    for (const key of ['GEMINI_API_KEY', 'GROQ_API_KEY', 'SUPABASE_SECRET_KEY', 'PEXELS_API_KEY', 'UNSPLASH_ACCESS_KEY', 'ADMIN_PASSWORD', 'VERCEL_TOKEN', 'VERCEL_SANDBOX_TOKEN']) delete env[key];
+    for (const key of ['GEMINI_API_KEY', 'GROQ_API_KEY', 'SUPABASE_SECRET_KEY', 'PEXELS_API_KEY', 'UNSPLASH_ACCESS_KEY', 'ADMIN_PASSWORD', 'DEPLOY_TOKEN', 'VERCEL_TOKEN', 'SANDBOX_TOKEN']) delete env[key];
   }
   return env;
 }

@@ -142,7 +142,7 @@ function Stages({ site, session, reload }) {
               type="button"
               className={site.live_url ? `${small} ml-1` : 'btn-primary px-2.5 py-1 text-xs'}
               disabled={!ready || busy || !site.built_current || pendingKinds.has('deploy') || !session.canDeploy}
-              title={!session.canDeploy ? 'VERCEL_TOKEN is not set on the server' : !site.built_current ? 'Build the latest version first' : ''}
+              title={!session.canDeploy ? 'DEPLOY_TOKEN is not set on the server' : !site.built_current ? 'Build the latest version first' : ''}
               onClick={() => act('deploy', `/sites/${site.id}/deploy`)}
             >
               {busy === 'deploy' && <Spinner className="h-3.5 w-3.5" />} {site.live_url ? 'Update' : 'Put it online'}
