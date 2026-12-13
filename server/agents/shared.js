@@ -7,7 +7,7 @@ export const WRITING_RULES = `Writing rules for every word that appears on the p
 - Never use these words or phrases: elevate, unlock, seamless, cutting-edge, revolutionize, game-changer, delve, embark, unleash, "in today's", "look no further", testament, tapestry, unparalleled, synergy, state-of-the-art, one-stop shop, "your journey".
 - Do not invent facts: no made-up numbers, years in business, awards, certifications, prices, ratings or customer counts. Do not invent equipment, brands, materials, policies, guarantees or payment terms either ("oak platforms", "no contract", "no credit card"). Use only facts the owner gave. When a section needs proof the owner did not give, describe what the business does in general terms instead.
 - Photos are stock photos. Never caption them or write alt text that names a person from the business or calls the place the business's own room, clinic or kitchen. Describe what the photo shows ("A coach spotting a lifter at a squat rack").
-- Customer quotes: use the owner's real reviews when given. If none were given, write short, believable sample quotes with first names only; the owner is told to replace them before publishing.`;
+- Customer quotes: use the owner's real reviews when given. If none were given, write short, believable sample quotes with first names only, and add one small line under them that says they are sample reviews. Never write instructions to the owner on the page itself ("replace these before publishing"); the app tells the owner that.`;
 
 export const SECTION_KINDS = [
   'hero', 'about', 'services', 'products', 'menu', 'features', 'process', 'benefits', 'pricing', 'gallery', 'team',

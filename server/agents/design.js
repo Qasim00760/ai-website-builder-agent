@@ -106,7 +106,7 @@ function contractText(site) {
   Show contact details only when the value is not empty.
 - Suggested icons: ${icons.join(' | ') || 'choose fitting Lucide icons'}.
 - Logo: import Logo from "../components/Logo.jsx", use <Logo /> in the header and <Logo inverted /> on dark backgrounds.
-- Contact form: import ContactForm from "../components/ContactForm.jsx" and render <ContactForm /> inside the contact section. Another agent writes that file; do not write it.
+- Contact form: import ContactForm from "../components/ContactForm.jsx" and render <ContactForm /> inside the contact section. Another agent writes that file; do not write it. ContactForm already draws its own card with a border, padding and the submit button, so place it directly in a grid column; do not wrap it in another bordered or padded card.
 - Files to write:
   src/App.jsx: imports Header, every section in plan order, Footer; returns <><Header /><main>...</main><Footer /></>.
   src/components/Header.jsx: sticky header with <Logo />, links from site.nav, the main call to action button (${plan.primaryCta}) linking to #contact, and a mobile menu toggled with useState (Menu and X icons).
