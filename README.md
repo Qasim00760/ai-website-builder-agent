@@ -4,7 +4,9 @@ Five AI agents that plan, design and code a landing page for any business from a
 
 ## Live Demo
 
-Coming soon.
+[ai-website-builder-agent-psi.vercel.app](https://ai-website-builder-agent-psi.vercel.app/)
+
+Anyone can build up to five sites a day on the demo. Publishing is for the owner only.
 
 ## Tech Stack
 
@@ -61,6 +63,24 @@ Import the repository in Vercel and add the environment variables below; `vercel
 | `PUBLIC_URL` | Where published sites send contact messages (on Vercel the production address is used by default) |
 
 Model lists per agent, daily limits, folders and where commands run (`EXECUTION_RUNNER`) can be changed too; see `.env.example`.
+
+## Screenshots
+
+Start page with the five agents:
+
+![Start page](docs/screenshots/home.png)
+
+Describing a new business:
+
+![New site form](docs/screenshots/new-site.png)
+
+The builder: agents and their activity on the left, the live preview on the right:
+
+![Builder with live preview](docs/screenshots/builder.png)
+
+The execution agent asking before it runs a command:
+
+![Permission request](docs/screenshots/permission.png)
 
 ## How it works
 
