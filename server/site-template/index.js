@@ -9,9 +9,12 @@ export const SITE_DEPENDENCIES = {
 // Packages generated code may import. Anything else is sent back to the agent as a fix.
 export const ALLOWED_IMPORTS = ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'lucide-react'];
 
+const DISPLAY_WEIGHTS = { 'DM Serif Display': '400', 'Libre Baskerville': '400;700' };
+
 export function googleFontsHref(fonts) {
   const fam = (name, weights) => `family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@${weights}`;
-  const list = [fam(fonts.display, '500;600;700')];
+  // Google Fonts rejects the whole request if a family lacks a weight, so ask only for weights each font has.
+  const list = [fam(fonts.display, DISPLAY_WEIGHTS[fonts.display] || '500;600;700')];
   if (fonts.body !== fonts.display) list.push(fam(fonts.body, '400;500;600'));
   return `https://fonts.googleapis.com/css2?${list.join('&')}&display=swap`;
 }

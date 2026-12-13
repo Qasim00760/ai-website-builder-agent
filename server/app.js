@@ -130,7 +130,7 @@ app.get('/preview/:id', wrap(async (req, res) => {
   const site = await sites.get(req.params.id);
   if (!site) return res.status(404).send('Not found');
   if (!site.files?.['src/App.jsx']) return res.type('html').send('<!doctype html><meta charset="utf-8"><body style="font:14px system-ui;color:#6b7280;display:grid;place-items:center;height:100vh;margin:0">The page appears here once the design agent has written it.</body>');
-  const { html } = await buildPreview(site, { audit: req.query.audit === '1' });
+  const { html } = await buildPreview(site, { audit: req.query.audit === '1', placeholders: true });
   res.set('Content-Security-Policy', SANDBOX).set('Cache-Control', 'no-store').type('html').send(html);
 }));
 

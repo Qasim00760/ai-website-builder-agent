@@ -121,8 +121,15 @@ pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;background:#f3f4f6
  * Builds the preview page for a site.
  * @returns {Promise<{html: string, ok: boolean, errors?: object[]}>}
  */
-export async function buildPreview(site, { audit = false } = {}) {
-  const files = site.files || {};
+// Shown in the preview while the backend agent has not written the form yet.
+const FORM_PLACEHOLDER = `export default function ContactForm() {
+  return <div className="rounded-card border border-dashed border-line p-8 text-center text-sm text-muted">The backend agent is writing the contact form.</div>;
+}
+`;
+
+export async function buildPreview(site, { audit = false, placeholders = false } = {}) {
+  let files = site.files || {};
+  if (placeholders && !files['src/components/ContactForm.jsx']) files = { ...files, 'src/components/ContactForm.jsx': FORM_PLACEHOLDER };
   const key = `${site.id}:${filesHash(files)}:${audit ? 1 : 0}`;
   if (cache.has(key)) return cache.get(key);
   const publicBase = `/preview/${site.id}/public/`;
