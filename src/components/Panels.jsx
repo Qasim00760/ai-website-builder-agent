@@ -181,6 +181,13 @@ export function VersionsPanel({ site, onChanged }) {
   );
 }
 
+// Show answers in the order the form asks them, and leave out optional fields left empty.
+function fieldsInFormOrder(fields, spec = []) {
+  const order = spec.map((f) => f.name);
+  const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
+  return Object.entries(fields).filter(([, v]) => String(v ?? '').trim() !== '').sort(([a], [b]) => rank(a) - rank(b));
+}
+
 export function InboxPanel({ site }) {
   const [list, setList] = useState(null);
   const [error, setError] = useState(null);
@@ -208,7 +215,7 @@ export function InboxPanel({ site }) {
             <span className="text-xs text-muted">{ago(m.created_at)}</span>
           </div>
           <dl className="mt-2 space-y-1 text-sm">
-            {Object.entries(m.fields).map(([k, v]) => (
+            {fieldsInFormOrder(m.fields, site.form?.fields).map(([k, v]) => (
               <div key={k} className="grid grid-cols-[110px_1fr] gap-2">
                 <dt className="truncate text-muted">{site.form?.fields?.find((f) => f.name === k)?.label || k}</dt>
                 <dd className="whitespace-pre-wrap break-words">{v}</dd>
