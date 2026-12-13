@@ -1,0 +1,131 @@
+// Language model access. Every agent has its own list of Gemini models, strongest first,
+// and Groq's open model is the last fallback. Tests swap all of it for a scripted model.
+import { GoogleGenAI } from '@google/genai';
+import Groq from 'groq-sdk';
+import { jsonrepair } from 'jsonrepair';
+import config from './config.js';
+
+const gemini = config.ai.geminiKey ? new GoogleGenAI({ apiKey: config.ai.geminiKey }) : null;
+const groq = config.ai.groqKey ? new Groq({ apiKey: config.ai.groqKey, timeout: 180_000, maxRetries: 1 }) : null;
+
+let testModel = null;
+/** Tests call setTestModel(fn). fn receives { role, task, system, user, json } and returns an object or text. */
+export function setTestModel(fn) {
+  testModel = fn;
+}
+
+// Models that answered "not found" or "not available" this run are skipped next time.
+const unavailable = new Set();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function kind(err) {
+  const status = err?.status || err?.code;
+  const text = String(err?.message || err);
+  if (status === 429 || /429|rate limit|quota|RESOURCE_EXHAUSTED/i.test(text)) return 'limit';
+  if (status === 404 || /not found|is not supported|NOT_FOUND|PERMISSION_DENIED|not available/i.test(text)) return 'missing';
+  if (status === 503 || status === 500 || /UNAVAILABLE|overloaded|INTERNAL/i.test(text)) return 'busy';
+  return 'other';
+}
+
+function shortReason(provider, model, err) {
+  const k = kind(err);
+  if (k === 'limit') return `${model}: free tier limit reached for now`;
+  if (k === 'missing') return `${model}: not offered on this account`;
+  if (k === 'busy') return `${model}: busy`;
+  return `${provider} ${model}: ${String(err?.message || err).split('\n')[0].slice(0, 160)}`;
+}
+
+export function parseJson(text) {
+  const cleaned = String(text || '')
+    .replace(/^\s*```(?:json)?\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  const body = start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned;
+  try {
+    return JSON.parse(body);
+  } catch {
+    try {
+      return JSON.parse(jsonrepair(body));
+    } catch {
+      throw new Error('The model did not return valid JSON');
+    }
+  }
+}
+
+async function callGemini(model, { system, user, json, temperature, thinking }) {
+  const res = await gemini.models.generateContent({
+    model,
+    contents: [{ role: 'user', parts: [{ text: user }] }],
+    config: {
+      systemInstruction: system,
+      temperature,
+      maxOutputTokens: 60000,
+      ...(json ? { responseMimeType: 'application/json' } : {}),
+    },
+  });
+  const text = res.text;
+  if (!text) throw new Error('empty answer');
+  return text;
+}
+
+async function callGroq({ system, user, json, temperature, thinking }) {
+  const res = await groq.chat.completions.create({
+    model: config.ai.groqModel,
+    temperature,
+    max_completion_tokens: 32000,
+    ...(config.ai.groqModel.startsWith('openai/gpt-oss') ? { reasoning_effort: thinking ? 'medium' : 'low', include_reasoning: false } : {}),
+    ...(json ? { response_format: { type: 'json_object' } } : {}),
+    messages: [
+      { role: 'system', content: json ? `${system}\n\nReply with one JSON object only.` : system },
+      { role: 'user', content: user },
+    ],
+  });
+  return res.choices[0].message.content;
+}
+
+/**
+ * Ask the model chain for one agent.
+ * @param {{role: 'orchestrator'|'design'|'backend'|'asset', task: string, system: string, user: string, json?: boolean, temperature?: number}} req
+ * @returns {Promise<{data: any, model: string}>} data is parsed JSON when json is true, else text.
+ */
+export async function ask({ role, task, system, user, json = true, temperature = 0.5 }) {
+  if (testModel) {
+    const out = await testModel({ role, task, system, user, json });
+    return { data: out, model: 'test-model' };
+  }
+  if (!gemini && !groq) throw new Error('No language model key is set. Add GEMINI_API_KEY (and optionally GROQ_API_KEY).');
+  // Planning and reviewing need the most care, so those agents think before answering.
+  const thinking = role === 'orchestrator' || role === 'design';
+  const chain = [];
+  if (gemini) for (const m of config.ai.models[role] || []) if (!unavailable.has(m)) chain.push({ provider: 'Gemini', model: m });
+  if (groq) chain.push({ provider: 'Groq', model: config.ai.groqModel });
+
+  const errors = [];
+  for (const step of chain) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const opts = { system, user, json, temperature, thinking };
+        const text = step.provider === 'Gemini' ? await callGemini(step.model, opts) : await callGroq(opts);
+        return { data: json ? parseJson(text) : text, model: step.model };
+      } catch (err) {
+        const k = kind(err);
+        if (k === 'missing') unavailable.add(step.model);
+        if (attempt === 0 && (k === 'busy' || /valid JSON|empty answer/.test(err.message))) {
+          await sleep(1500);
+          continue;
+        }
+        errors.push(shortReason(step.provider, step.model, err));
+        break;
+      }
+    }
+  }
+  const error = new Error(`Every model for the ${role} agent failed: ${errors.join('; ')}`);
+  error.rateLimited = errors.length > 0 && errors.every((e) => e.includes('limit'));
+  throw error;
+}
+
+export function aiReady() {
+  return Boolean(testModel || gemini || groq);
+}

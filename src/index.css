@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --color-ink: #18181b;
+  --color-ink-2: #3f3f46;
+  --color-muted: #71717a;
+  --color-line: #e4e4e0;
+  --color-canvas: #f6f6f3;
+  --color-panel: #ffffff;
+  --color-brand: #0b5d4b;
+  --color-brand-2: #0e7560;
+  --color-brand-soft: #e8f3ef;
+  --color-gold: #b7791f;
+  --color-gold-soft: #fdf4e3;
+  --color-term: #15171a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-panel;
+  }
+
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.09em] text-muted;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition placeholder:text-zinc-400 focus:border-brand-2 focus:ring-2 focus:ring-brand-2/15;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand text-white hover:bg-brand-2;
+  }
+
+  .btn-secondary {
+    @apply btn border border-line bg-white text-ink hover:bg-zinc-50;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-2 hover:bg-zinc-100;
+  }
+
+  .btn-danger {
+    @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  }
+
+  .code {
+    @apply whitespace-pre-wrap break-words rounded-lg bg-zinc-50 p-3 font-mono text-xs text-ink-2;
+  }
+
+  .terminal {
+    @apply overflow-auto whitespace-pre-wrap break-all rounded-lg bg-term px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-zinc-200;
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+}

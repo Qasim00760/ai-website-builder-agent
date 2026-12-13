@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "regions": [
+    "sin1"
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 300,
+      "includeFiles": "{node_modules/react/**,node_modules/react-dom/**,node_modules/scheduler/**,node_modules/lucide-react/package.json,node_modules/lucide-react/dist/esm/**,node_modules/tailwindcss/**,node_modules/esbuild/**,node_modules/@esbuild/linux-x64/**,node_modules/@tailwindcss/oxide/**,node_modules/@tailwindcss/oxide-linux-x64-gnu/**,node_modules/lightningcss/**,node_modules/lightningcss-linux-x64-gnu/**}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/preview/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/((?!api/|preview/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

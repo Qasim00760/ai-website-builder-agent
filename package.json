@@ -1,0 +1,43 @@
+{
+  "name": "ai-website-builder-agent",
+  "version": "1.0.0",
+  "description": "A team of AI agents that plans, designs and codes a business landing page, and asks before it runs anything on your computer.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch --env-file-if-exists=.env server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test server/tests/*.test.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@google/genai": "^1.6.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tailwindcss/node": "^4.3.5",
+    "@tailwindcss/oxide": "^4.3.5",
+    "@vercel/sandbox": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "groq-sdk": "^1.6.0",
+    "jsonrepair": "^3.15.0",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^9.2.0",
+    "react-router-dom": "^7.18.7",
+    "vite": "^8.4.2"
+  }
+}
