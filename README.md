@@ -8,6 +8,18 @@ Five AI agents that plan, design and code a landing page for any business from a
 
 Anyone can build up to five sites a day on the demo. Publishing is for the owner only.
 
+### Sample sites
+
+Three landing pages built and published with the agent, each in its own Vercel project:
+
+| Business | Live site |
+| --- | --- |
+| Saffron Table, restaurant | [saffron-table-4dfd.vercel.app](https://saffron-table-4dfd.vercel.app) |
+| Ironside Strength Gym, gym in Gulberg, Lahore | [ironside-strength-gym-fdc0.vercel.app](https://ironside-strength-gym-fdc0.vercel.app) |
+| Harbor Family Dental, clinic in F-7, Islamabad | [harbor-family-dental-3efb.vercel.app](https://harbor-family-dental-3efb.vercel.app) |
+
+The contact form on each site sends messages to the builder's Inbox.
+
 ## Tech Stack
 
 - **Frontend:** React 19, Vite, Tailwind CSS
